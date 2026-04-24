@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1e1e1e">
+<title>Aplicação · Mentoria DNA Founder · Crislaine</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Quicksand', sans-serif;
+    background: #1e1e1e;
+    min-height: 100vh;
+    color: #f2f2f2;
+    overflow-x: hidden;
+  }
+
+  .wrap { max-width: 620px; margin: 0 auto; padding: 48px 20px 100px; }
+
+  /* ── HEADER ── */
+  .header {
+    background: #9b3a1e;
+    border-radius: 20px; padding: 48px 32px 40px;
+    text-align: center; margin-bottom: 40px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .header-eye { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: rgba(242,242,242,0.5); margin-bottom: 18px; }
+  .header h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(30px,6vw,44px); font-weight: 700; line-height: 1.1; margin-bottom: 8px; color: #f2f2f2; }
+  .header h1 em { color: #c4b49a; font-style: italic; }
+  .header-sub { font-size: 13px; color: rgba(242,242,242,0.7); line-height: 1.7; max-width: 400px; margin: 0 auto 20px; }
+  .header-tags { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .header-tag { font-size: 11px; padding: 4px 14px; border-radius: 20px; background: rgba(0,0,0,0.2); color: rgba(242,242,242,0.8); border: 1px solid rgba(242,242,242,0.15); }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ── PROGRESS ── */
+  .progress-wrap { margin-bottom: 40px; }
+  .progress-steps { display: flex; gap: 8px; margin-bottom: 10px; }
+  .progress-step { flex: 1; height: 2px; border-radius: 2px; background: rgba(242,242,242,0.1); transition: background 0.4s; }
+  .progress-step.done { background: rgba(155,58,30,0.5); }
+  .progress-step.active { background: #9b3a1e; }
+  .progress-labels { display: flex; gap: 8px; }
+  .progress-label { flex: 1; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; text-align: center; color: rgba(242,242,242,0.2); transition: color 0.3s; }
+  .progress-label.active { color: #9b3a1e; }
+  .progress-label.done { color: rgba(155,58,30,0.4); }
+
+  /* ── BLOCO ── */
+  .bloco { display: none; animation: fadeUp 0.4s ease both; }
+  .bloco.active { display: block; }
+
+  .bloco-header { background: #161616; border-radius: 16px; padding: 26px 26px 22px; margin-bottom: 26px; }
+  .bloco-num { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: #9b3a1e; text-transform: uppercase; margin-bottom: 8px; }
+  .bloco-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(22px,5vw,32px); font-weight: 700; color: #f2f2f2; line-height: 1.15; margin-bottom: 8px; }
+  .bloco-title em { color: #c4b49a; font-style: italic; }
+  .bloco-desc { font-size: 13px; color: rgba(196,180,154,0.65); line-height: 1.7; }
+
+  /* ── PERGUNTAS ── */
+  .pergunta { margin-bottom: 26px; }
+  .pergunta-num { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: #9b3a1e; text-transform: uppercase; margin-bottom: 6px; }
+  .pergunta-label { font-size: 14px; font-weight: 600; color: #f2f2f2; line-height: 1.4; margin-bottom: 8px; }
+  .pergunta-label .req { color: #9b3a1e; margin-left: 3px; }
+  .pergunta-hint { font-size: 12px; color: rgba(242,242,242,0.35); font-style: italic; line-height: 1.6; margin-bottom: 10px; border-left: 2px solid #9b3a1e; padding-left: 10px; }
+
+  textarea, input[type="text"], input[type="email"] {
+    width: 100%; background: #161616; border: 1px solid rgba(242,242,242,0.1);
+    border-radius: 10px; color: #f2f2f2; font-family: 'Quicksand', sans-serif;
+    font-size: 13px; line-height: 1.7; padding: 14px 16px; resize: vertical; outline: none;
+    transition: border-color 0.2s;
+  }
+  textarea { min-height: 80px; }
+  textarea:focus, input:focus { border-color: rgba(155,58,30,0.6); }
+  textarea::placeholder, input::placeholder { color: rgba(196,180,154,0.28); }
+  textarea.erro, input.erro { border-color: rgba(255,100,80,0.6) !important; }
+  .erro-msg { font-size: 11px; color: rgba(255,150,130,0.9); margin-top: 5px; display: none; }
+  .erro-msg.show { display: block; }
+
+  /* radio */
+  .radio-group { display: flex; flex-direction: column; gap: 8px; }
+  .radio-item { display: flex; align-items: flex-start; gap: 12px; background: #161616; border: 1px solid rgba(242,242,242,0.08); border-radius: 10px; padding: 13px 16px; cursor: pointer; transition: all 0.2s; }
+  .radio-item:hover { border-color: rgba(155,58,30,0.4); }
+  .radio-item.selected { border-color: #9b3a1e; background: rgba(155,58,30,0.1); }
+  .radio-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(242,242,242,0.2); margin-top: 2px; flex-shrink: 0; transition: all 0.2s; }
+  .radio-item.selected .radio-dot { border-color: #9b3a1e; background: #9b3a1e; }
+  .radio-text { font-size: 13px; color: rgba(196,180,154,0.75); line-height: 1.5; }
+  .radio-item.selected .radio-text { color: #f2f2f2; }
+
+  /* checkbox */
+  .check-group { display: flex; flex-direction: column; gap: 8px; }
+  .check-item { display: flex; align-items: flex-start; gap: 12px; background: #161616; border: 1px solid rgba(242,242,242,0.08); border-radius: 10px; padding: 13px 16px; cursor: pointer; transition: all 0.2s; }
+  .check-item:hover { border-color: rgba(155,58,30,0.4); }
+  .check-item.selected { border-color: #9b3a1e; background: rgba(155,58,30,0.1); }
+  .check-box { width: 16px; height: 16px; border-radius: 4px; border: 2px solid rgba(242,242,242,0.2); margin-top: 2px; flex-shrink: 0; transition: all 0.2s; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+  .check-item.selected .check-box { border-color: #9b3a1e; background: #9b3a1e; color: #f2f2f2; }
+  .check-text { font-size: 13px; color: rgba(196,180,154,0.75); line-height: 1.5; }
+  .check-item.selected .check-text { color: #f2f2f2; }
+
+  /* ── BOTÕES ── */
+  .btns { display: flex; gap: 12px; margin-top: 32px; }
+  .btn-back { flex: 0 0 auto; background: transparent; color: rgba(242,242,242,0.4); border: 1px solid rgba(242,242,242,0.12); border-radius: 12px; padding: 15px 20px; font-size: 13px; font-weight: 600; font-family: 'Quicksand', sans-serif; cursor: pointer; transition: all 0.2s; }
+  .btn-back:hover { color: #f2f2f2; border-color: rgba(242,242,242,0.3); }
+  .btn-next { flex: 1; background: #9b3a1e; color: #f2f2f2; border: none; border-radius: 12px; padding: 15px 24px; font-size: 14px; font-weight: 700; font-family: 'Quicksand', sans-serif; cursor: pointer; transition: all 0.2s; }
+  .btn-next:hover { background: #b8481f; transform: translateY(-1px); }
+
+  /* ── RESULTADO ── */
+  .resultado { display: none; animation: fadeUp 0.5s ease both; }
+  .resultado.active { display: block; }
+
+  .res-header { text-align: center; margin-bottom: 36px; }
+  .res-header .emoji { font-size: 52px; display: block; margin-bottom: 16px; }
+  .res-header h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(26px,6vw,40px); font-weight: 700; margin-bottom: 10px; color: #f2f2f2; }
+  .res-header h2 em { color: #c4b49a; font-style: italic; }
+  .res-header p { font-size: 13px; color: rgba(196,180,154,0.7); line-height: 1.7; max-width: 420px; margin: 0 auto; }
+
+  .res-card { background: #161616; border-radius: 10px; overflow: hidden; margin-bottom: 8px; border: 1px solid rgba(242,242,242,0.05); }
+  .res-card-label { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: #9b3a1e; text-transform: uppercase; padding: 12px 16px 0; }
+  .res-card-val { font-size: 13px; color: rgba(196,180,154,0.75); line-height: 1.7; padding: 6px 16px 14px; }
+
+  .res-bloco { margin-bottom: 28px; }
+  .res-bloco-title { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: #9b3a1e; text-transform: uppercase; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(155,58,30,0.25); }
+
+  .sep { border: none; border-top: 1px solid rgba(242,242,242,0.06); margin: 24px 0; }
+
+  .res-aviso { background: rgba(155,58,30,0.12); border: 1px solid rgba(155,58,30,0.3); border-radius: 12px; padding: 20px; margin-top: 28px; text-align: center; }
+  .res-aviso p { font-size: 13px; color: rgba(242,242,242,0.75); line-height: 1.7; }
+  .res-aviso strong { color: #f2f2f2; }
+
+  .btn-novo { width: 100%; background: transparent; color: rgba(242,242,242,0.4); border: 1px solid rgba(242,242,242,0.1); border-radius: 12px; padding: 14px 24px; font-size: 13px; font-weight: 600; font-family: 'Quicksand', sans-serif; cursor: pointer; transition: all 0.2s; margin-top: 12px; }
+  .btn-novo:hover { color: #f2f2f2; border-color: rgba(242,242,242,0.25); }
+
+  .credit { font-size: 11px; color: rgba(242,242,242,0.18); text-align: center; margin-top: 24px; }
+
+  .toast { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); background: #161616; color: #f2f2f2; border: 1px solid rgba(242,242,242,0.15); padding: 12px 24px; border-radius: 30px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 999; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-eye">Mentoria DNA Founder · Crislaine · Aplicação</div>
+    <h1>Quero conhecer<br>a sua <em>história</em></h1>
+    <p class="header-sub">Responda com honestidade. Quanto mais real, melhor eu consigo entender se posso te ajudar — e como.</p>
+    <div class="header-tags">
+      <span class="header-tag">5 blocos</span>
+      <span class="header-tag">Pré-seleção</span>
+      <span class="header-tag">5 minutos</span>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-steps">
+      <div class="progress-step active" id="ps-1"></div>
+      <div class="progress-step" id="ps-2"></div>
+      <div class="progress-step" id="ps-3"></div>
+      <div class="progress-step" id="ps-4"></div>
+      <div class="progress-step" id="ps-5"></div>
+    </div>
+    <div class="progress-labels">
+      <div class="progress-label active" id="pl-1">Você</div>
+      <div class="progress-label" id="pl-2">Negócio</div>
+      <div class="progress-label" id="pl-3">Digital</div>
+      <div class="progress-label" id="pl-4">Objetivo</div>
+      <div class="progress-label" id="pl-5">Pronto</div>
+    </div>
+  </div>
+
+  <!-- BLOCO 1 — IDENTIFICAÇÃO -->
+  <div class="bloco active" id="bloco-1">
+    <div class="bloco-header">
+      <div class="bloco-num">Bloco 01 de 05</div>
+      <div class="bloco-title">Quem <em>é você</em></div>
+      <div class="bloco-desc">Começa pelo básico — quero saber com quem estou falando.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">01</div>
+      <div class="pergunta-label">Seu nome completo <span class="req">*</span></div>
+      <input type="text" id="p1_1" placeholder="Como você se chama">
+      <div class="erro-msg" id="e-p1_1">Esse campo é obrigatório.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">02</div>
+      <div class="pergunta-label">Seu @ do Instagram <span class="req">*</span></div>
+      <div class="pergunta-hint">Vou dar uma olhada antes da nossa conversa.</div>
+      <input type="text" id="p1_2" placeholder="@seuperfil">
+      <div class="erro-msg" id="e-p1_2">Esse campo é obrigatório.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">03</div>
+      <div class="pergunta-label">Seu e-mail <span class="req">*</span></div>
+      <input type="email" id="p1_3" placeholder="seuemail@email.com">
+      <div class="erro-msg" id="e-p1_3">Esse campo é obrigatório.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">04</div>
+      <div class="pergunta-label">Nome da sua empresa e segmento <span class="req">*</span></div>
+      <div class="pergunta-hint">O que você faz e para quem.</div>
+      <textarea id="p1_4" placeholder="Ex: Studio Jurídico — assessoria para empresas de tecnologia..."></textarea>
+      <div class="erro-msg" id="e-p1_4">Esse campo é obrigatório.</div>
+    </div>
+
+    <div class="btns">
+      <button class="btn-next" onclick="validarEAvancar(1,2)">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- BLOCO 2 — NEGÓCIO -->
+  <div class="bloco" id="bloco-2">
+    <div class="bloco-header">
+      <div class="bloco-num">Bloco 02 de 05</div>
+      <div class="bloco-title">Seu <em>negócio</em></div>
+      <div class="bloco-desc">Quero entender onde você está e como seu negócio funciona hoje.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">05</div>
+      <div class="pergunta-label">Há quanto tempo você tem esse negócio? <span class="req">*</span></div>
+      <div class="radio-group" id="rg-5">
+        <div class="radio-item" onclick="selectRadio(this,'rg-5')"><div class="radio-dot"></div><div class="radio-text">Menos de 1 ano</div></div>
+        <div class="radio-item" onclick="selectRadio(this,'rg-5')"><div class="radio-dot"></div><div class="radio-text">Entre 1 e 3 anos</div></div>
+        <div class="radio-item" onclick="selectRadio(this,'rg-5')"><div class="radio-dot"></div><div class="radio-text">Entre 3 e 5 anos</div></div>
+        <div class="radio-item" onclick="selectRadio(this,'rg-5')"><div class="radio-dot"></div><div class="radio-text">Mais de 5 anos</div></div>
+      </div>
+      <div class="erro-msg" id="e-rg-5">Selecione uma opção.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">06</div>
+      <div class="pergunta-label">Qual é o seu faturamento mensal médio hoje? <span class="req">*</span></div>
+      <div class="radio-group" id="rg-6">
+        <div class="radio-item" onclick="selectRadio(this,'rg-6')"><div class="radio-dot"></div><div class="radio-text">Até R$5.000</div></div>
+        <div class="radio-item" onclick="selectRadio(this,'rg-6')"><div class="radio-dot"></div><div class="radio-text">Entre R$5.000 e R$15.000</div></div>
+        <div class="radio-item" onclick="selectRadio(this,'rg-6')"><div class="radio-dot"></div><div class="radio-text">Entre R$15.000 e R$30.000</div></div>
+        <div class="radio-item" onclick="selectRadio(this,'rg-6')"><div class="radio-dot"></div><div class="radio-text">Entre R$30.000 e R$60.000</div></div>
+        <div class="radio-item" onclick="selectRadio(this,'rg-6')"><div class="radio-dot"></div><div class="radio-text">Acima de R$60.000</div></div>
+      </div>
+      <div class="erro-msg" id="e-rg-6">Selecione uma opção.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">07</div>
+      <div class="pergunta-label">Como você consegue a maioria dos seus clientes hoje? <span class="req">*</span></div>
+      <div class="check-group" id="cg-7">
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-text">Indicação</div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-text">Tráfego pago</div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-text">Conteúdo orgânico</div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-text">Prospecção ativa</div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-text">Parcerias</div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-text">Eventos e palestras</div></div>
+      </div>
+      <div class="erro-msg" id="e-cg-7">Selecione pelo menos uma opção.</div>
+    </div>
+
+    <div class="btns">
+      <button class="btn-back" onclick="goTo(1)">← Voltar</button>
+      <button class="btn-next" onclick="validarEAvancar(2,3)">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- BLOCO 3 — PRESENÇA DIGITAL -->
+  <div class="bloco" id="bloco-3">
+    <div class="bloco-header">
+      <div class="bloco-num">Bloco 03 de 05</div>
+      <div class="bloco-title">Sua presença <em>digital</em></div>
+      <div class="bloco-desc">Quero entender como você aparece hoje — e onde está travando.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">08</div>
+      <div class="pergunta-label">Você produz conteúdo hoje? <span class="req">*</span></div>
+      <div class="radio-group" id="rg-8">
+        <div class="radio-item" onclick="selectRadio(this,'rg-8')"><div class="radio-dot"></div><div class="radio-text">Sim, com frequência</div></div>
+        <div class="radio-item" onclick="selectRadio(this,'rg-8')"><div class="radio-dot"></div><div class="radio-text">Sim, mas sem consistência</div></div>
+        <div class="radio-item" onclick="selectRadio(this,'rg-8')"><div class="radio-dot"></div><div class="radio-text">Raramente</div></div>
+        <div class="radio-item" onclick="selectRadio(this,'rg-8')"><div class="radio-dot"></div><div class="radio-text">Não produzo</div></div>
+      </div>
+      <div class="erro-msg" id="e-rg-8">Selecione uma opção.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">09</div>
+      <div class="pergunta-label">Quando você posta, o conteúdo é sobre o quê? <span class="req">*</span></div>
+      <div class="check-group" id="cg-9">
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-text">Sobre mim e minha história</div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-text">Sobre minha empresa e serviços</div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-text">Sobre o meu mercado e tendências</div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-text">Dicas e conteúdo educativo</div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-text">Não tenho um tema definido</div></div>
+      </div>
+      <div class="erro-msg" id="e-cg-9">Selecione pelo menos uma opção.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">10</div>
+      <div class="pergunta-label">O que mais te trava na hora de aparecer ou criar conteúdo? <span class="req">*</span></div>
+      <div class="pergunta-hint">Seja honesto. Isso me ajuda a entender onde você está.</div>
+      <textarea id="p3_3" placeholder="Ex: Não sei o que falar, tenho medo de não parecer sério, não tenho tempo..."></textarea>
+      <div class="erro-msg" id="e-p3_3">Esse campo é obrigatório.</div>
+    </div>
+
+    <div class="btns">
+      <button class="btn-back" onclick="goTo(2)">← Voltar</button>
+      <button class="btn-next" onclick="validarEAvancar(3,4)">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- BLOCO 4 — OBJETIVO -->
+  <div class="bloco" id="bloco-4">
+    <div class="bloco-header">
+      <div class="bloco-num">Bloco 04 de 05</div>
+      <div class="bloco-title">O que você <em>quer</em></div>
+      <div class="bloco-desc">Quero entender o que te trouxe até aqui — e onde você quer chegar.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">11</div>
+      <div class="pergunta-label">Por que você quer construir sua marca pessoal agora? <span class="req">*</span></div>
+      <div class="pergunta-hint">O que mudou? O que te fez decidir que é a hora?</div>
+      <textarea id="p4_1" placeholder="Me conta o que te motivou a buscar isso agora..."></textarea>
+      <div class="erro-msg" id="e-p4_1">Esse campo é obrigatório.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">12</div>
+      <div class="pergunta-label">Qual resultado você espera ao final da mentoria? <span class="req">*</span></div>
+      <div class="check-group" id="cg-12">
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-text">Atrair mais clientes pelo digital</div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-text">Parar de depender de indicação</div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-text">Cobrar mais caro com autoridade</div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-text">Ser reconhecido como referência no meu mercado</div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-text">Ter clareza sobre o meu posicionamento</div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-text">Criar um modelo de negócio que serve à minha vida</div></div>
+      </div>
+      <div class="erro-msg" id="e-cg-12">Selecione pelo menos uma opção.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">13</div>
+      <div class="pergunta-label">O que você acha que te diferencia de outros empresários do seu mercado? <span class="req">*</span></div>
+      <div class="pergunta-hint">Não precisa ser perfeito. Escreve o que vier.</div>
+      <textarea id="p4_3" placeholder="O que só você tem, faz ou pensa diferente..."></textarea>
+      <div class="erro-msg" id="e-p4_3">Esse campo é obrigatório.</div>
+    </div>
+
+    <div class="btns">
+      <button class="btn-back" onclick="goTo(3)">← Voltar</button>
+      <button class="btn-next" onclick="validarEAvancar(4,5)">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- BLOCO 5 — PRONTO -->
+  <div class="bloco" id="bloco-5">
+    <div class="bloco-header">
+      <div class="bloco-num">Bloco 05 de 05</div>
+      <div class="bloco-title">Você está <em>pronto</em></div>
+      <div class="bloco-desc">Últimas perguntas — as mais importantes.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">14</div>
+      <div class="pergunta-label">Você já investiu em mentoria ou consultoria antes? <span class="req">*</span></div>
+      <div class="radio-group" id="rg-14">
+        <div class="radio-item" onclick="selectRadio(this,'rg-14')"><div class="radio-dot"></div><div class="radio-text">Sim, e foi uma boa experiência</div></div>
+        <div class="radio-item" onclick="selectRadio(this,'rg-14')"><div class="radio-dot"></div><div class="radio-text">Sim, mas não tive o resultado esperado</div></div>
+        <div class="radio-item" onclick="selectRadio(this,'rg-14')"><div class="radio-dot"></div><div class="radio-text">Não, seria meu primeiro investimento assim</div></div>
+      </div>
+      <div class="erro-msg" id="e-rg-14">Selecione uma opção.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">15</div>
+      <div class="pergunta-label">Você tem disponibilidade para 1 encontro semanal de 60 a 90 minutos durante 90 dias? <span class="req">*</span></div>
+      <div class="radio-group" id="rg-15">
+        <div class="radio-item" onclick="selectRadio(this,'rg-15')"><div class="radio-dot"></div><div class="radio-text">Sim, tenho disponibilidade</div></div>
+        <div class="radio-item" onclick="selectRadio(this,'rg-15')"><div class="radio-dot"></div><div class="radio-text">Tenho algumas restrições de horário, mas me adapto</div></div>
+        <div class="radio-item" onclick="selectRadio(this,'rg-15')"><div class="radio-dot"></div><div class="radio-text">No momento não tenho disponibilidade</div></div>
+      </div>
+      <div class="erro-msg" id="e-rg-15">Selecione uma opção.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">16</div>
+      <div class="pergunta-label">Você está preparado para investir em você e no seu negócio agora? <span class="req">*</span></div>
+      <div class="radio-group" id="rg-16">
+        <div class="radio-item" onclick="selectRadio(this,'rg-16')"><div class="radio-dot"></div><div class="radio-text">Sim, estou pronto para investir</div></div>
+        <div class="radio-item" onclick="selectRadio(this,'rg-16')"><div class="radio-dot"></div><div class="radio-text">Preciso entender melhor o que está incluso</div></div>
+        <div class="radio-item" onclick="selectRadio(this,'rg-16')"><div class="radio-dot"></div><div class="radio-text">Ainda estou avaliando</div></div>
+      </div>
+      <div class="erro-msg" id="e-rg-16">Selecione uma opção.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">17</div>
+      <div class="pergunta-label">Tem algo mais que você quer me contar antes da nossa conversa?</div>
+      <div class="pergunta-hint">Opcional — mas tudo que compartilhar me ajuda a chegar mais preparada.</div>
+      <textarea id="p5_4" placeholder="Contexto extra, dúvidas, o que quiser..."></textarea>
+    </div>
+
+    <div class="btns">
+      <button class="btn-back" onclick="goTo(4)">← Voltar</button>
+      <button class="btn-next" onclick="validarEAvancar(5,0)">Enviar aplicação →</button>
+    </div>
+  </div>
+
+  <!-- RESULTADO -->
+  <div class="resultado" id="resultado">
+    <div class="res-header">
+      <span class="emoji">🔥</span>
+      <h2>Aplicação <em>recebida!</em></h2>
+      <p>Recebi sua aplicação e vou analisar com cuidado. Se fizer sentido para os dois lados, entro em contato em até 48 horas pelo Instagram ou e-mail.</p>
+    </div>
+
+    <div class="res-bloco"><div class="res-bloco-title">01 · Identificação</div><div id="r1"></div></div>
+    <div class="sep"></div>
+    <div class="res-bloco"><div class="res-bloco-title">02 · Negócio</div><div id="r2"></div></div>
+    <div class="sep"></div>
+    <div class="res-bloco"><div class="res-bloco-title">03 · Presença Digital</div><div id="r3"></div></div>
+    <div class="sep"></div>
+    <div class="res-bloco"><div class="res-bloco-title">04 · Objetivo</div><div id="r4"></div></div>
+    <div class="sep"></div>
+    <div class="res-bloco"><div class="res-bloco-title">05 · Pronto</div><div id="r5"></div></div>
+
+    <div class="res-aviso">
+      <p><strong>Próximo passo</strong><br>Vou analisar sua aplicação e entrar em contato pelo @ ou e-mail informado em até 48 horas. Fique de olho nas mensagens.</p>
+    </div>
+
+    <button class="btn-novo" onclick="restart()">↩ Preencher novamente</button>
+    <div class="credit">Mentoria DNA Founder · Crislaine · 2026</div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast">✓ Aplicação enviada!</div>
+
+<script>
+let currentBloco = 1;
+
+const blocos = {
+  1: { nome: 'Identificação', perguntas: [
+    { id: 'p1_1', label: 'Nome completo', texto: 'Nome completo' },
+    { id: 'p1_2', label: 'Instagram', texto: 'Instagram (@)' },
+    { id: 'p1_3', label: 'E-mail', texto: 'E-mail' },
+    { id: 'p1_4', label: 'Empresa e segmento', texto: 'Empresa e segmento' },
+  ]},
+  2: { nome: 'Negócio', perguntas: [
+    { id: 'rg-5', label: 'Tempo de negócio', texto: 'Há quanto tempo tem o negócio?', radio: 'rg-5' },
+    { id: 'rg-6', label: 'Faturamento mensal', texto: 'Faturamento mensal médio', radio: 'rg-6' },
+    { id: 'cg-7', label: 'Como capta clientes', texto: 'Como consegue clientes hoje?', check: 'cg-7' },
+  ]},
+  3: { nome: 'Presença Digital', perguntas: [
+    { id: 'rg-8', label: 'Produz conteúdo?', texto: 'Produz conteúdo hoje?', radio: 'rg-8' },
+    { id: 'cg-9', label: 'Conteúdo sobre o quê?', texto: 'Quando posta, o conteúdo é sobre o quê?', check: 'cg-9' },
+    { id: 'p3_3', label: 'O que trava', texto: 'O que mais te trava na hora de aparecer?' },
+  ]},
+  4: { nome: 'Objetivo', perguntas: [
+    { id: 'p4_1', label: 'Por que agora?', texto: 'Por que quer construir sua marca pessoal agora?' },
+    { id: 'cg-12', label: 'Resultado esperado', texto: 'Qual resultado espera ao final da mentoria?', check: 'cg-12' },
+    { id: 'p4_3', label: 'Seu diferencial', texto: 'O que te diferencia de outros empresários do seu mercado?' },
+  ]},
+  5: { nome: 'Pronto', perguntas: [
+    { id: 'rg-14', label: 'Já investiu em mentoria?', texto: 'Já investiu em mentoria ou consultoria antes?', radio: 'rg-14' },
+    { id: 'rg-15', label: 'Disponibilidade', texto: 'Tem disponibilidade para 1 encontro semanal por 90 dias?', radio: 'rg-15' },
+    { id: 'rg-16', label: 'Pronto para investir?', texto: 'Está preparado para investir agora?', radio: 'rg-16' },
+    { id: 'p5_4', label: 'Contexto extra', texto: 'Algo mais que queira compartilhar?' },
+  ]}
+};
+
+function goTo(n) {
+  document.getElementById('bloco-'+currentBloco).classList.remove('active');
+  currentBloco = n;
+  document.getElementById('bloco-'+n).classList.add('active');
+  updateProgress(n);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateProgress(n) {
+  for(let i=1;i<=5;i++){
+    const s=document.getElementById('ps-'+i),l=document.getElementById('pl-'+i);
+    s.className='progress-step'; l.className='progress-label';
+    if(i<n){s.classList.add('done');l.classList.add('done');}
+    else if(i===n){s.classList.add('active');l.classList.add('active');}
+  }
+}
+
+function validarEAvancar(atual, proximo) {
+  let ok = true;
+  if(atual===1){ ok=v('p1_1')&ok; ok=v('p1_2')&ok; ok=v('p1_3')&ok; ok=v('p1_4')&ok; }
+  else if(atual===2){ ok=vRadio('rg-5')&ok; ok=vRadio('rg-6')&ok; ok=vCheck('cg-7')&ok; }
+  else if(atual===3){ ok=vRadio('rg-8')&ok; ok=vCheck('cg-9')&ok; ok=v('p3_3')&ok; }
+  else if(atual===4){ ok=v('p4_1')&ok; ok=vCheck('cg-12')&ok; ok=v('p4_3')&ok; }
+  else if(atual===5){ ok=vRadio('rg-14')&ok; ok=vRadio('rg-15')&ok; ok=vRadio('rg-16')&ok; }
+  if(!ok){ const e=document.querySelector('.erro-msg.show'); if(e)e.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  proximo===0 ? showResultado() : goTo(proximo);
+}
+
+function v(id){ const el=document.getElementById(id),e=document.getElementById('e-'+id); if(!el||!e)return true; if(!el.value.trim()){el.classList.add('erro');e.classList.add('show');return false;} el.classList.remove('erro');e.classList.remove('show');return true; }
+function vRadio(gid){ const s=document.querySelector('#'+gid+' .radio-item.selected'),e=document.getElementById('e-'+gid); if(!s){if(e)e.classList.add('show');return false;} if(e)e.classList.remove('show');return true; }
+function vCheck(gid){ const s=document.querySelectorAll('#'+gid+' .check-item.selected'),e=document.getElementById('e-'+gid); if(s.length===0){if(e)e.classList.add('show');return false;} if(e)e.classList.remove('show');return true; }
+
+function selectRadio(el,gid){ document.querySelectorAll('#'+gid+' .radio-item').forEach(r=>r.classList.remove('selected')); el.classList.add('selected'); const e=document.getElementById('e-'+gid); if(e)e.classList.remove('show'); }
+function toggleCheck(el){ el.classList.toggle('selected'); }
+
+function getVal(id){ const el=document.getElementById(id); return el?(el.value.trim()||'—'):'—'; }
+function getRadio(gid){ const s=document.querySelector('#'+gid+' .radio-item.selected .radio-text'); return s?s.textContent:'—'; }
+function getCheck(gid){ const s=Array.from(document.querySelectorAll('#'+gid+' .check-item.selected .check-text')).map(x=>x.textContent); return s.length?s.join(', '):'—'; }
+
+function getPVal(p){
+  if(p.radio) return getRadio(p.radio||p.id);
+  if(p.check) return getCheck(p.check||p.id);
+  return getVal(p.id);
+}
+
+function buildBloco(num,cid){ const c=document.getElementById(cid); c.innerHTML=''; blocos[num].perguntas.forEach(p=>{ const d=document.createElement('div'); d.className='res-card'; d.innerHTML=`<div class="res-card-label">${p.label}</div><div class="res-card-val">${getPVal(p)}</div>`; c.appendChild(d); }); }
+
+function showResultado(){
+  document.getElementById('bloco-5').classList.remove('active');
+  buildBloco(1,'r1'); buildBloco(2,'r2'); buildBloco(3,'r3'); buildBloco(4,'r4'); buildBloco(5,'r5');
+  document.getElementById('resultado').classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  enviarFormspree();
+}
+
+function enviarFormspree(){
+  let corpo = 'APLICAÇÃO MENTORIA DNA FOUNDER\n'+'='.repeat(40)+'\n\n';
+  for(let b=1;b<=5;b++){
+    const bl=blocos[b];
+    corpo += 'BLOCO 0'+b+' · '+bl.nome.toUpperCase()+'\n'+'—'.repeat(30)+'\n\n';
+    bl.perguntas.forEach(p=>{ corpo += p.texto+':\n'+getPVal(p)+'\n\n'; });
+    corpo += '\n';
+  }
+  fetch('https://formspree.io/f/xaqaveel', {
+    method:'POST',
+    headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body: JSON.stringify({
+      _subject: 'Nova aplicação Mentoria DNA Founder — '+getVal('p1_1'),
+      nome: getVal('p1_1'),
+      instagram: getVal('p1_2'),
+      email: getVal('p1_3'),
+      respostas: corpo,
+      data_envio: new Date().toLocaleString('pt-BR'),
+    })
+  })
+  .then(r=>{ if(!r.ok) console.warn('Formspree erro:',r.status); })
+  .catch(err=>console.warn('Formspree falha:',err));
+  const toast=document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'),3000);
+}
+
+function restart(){
+  document.getElementById('resultado').classList.remove('active');
+  document.querySelectorAll('textarea').forEach(t=>{t.value='';t.classList.remove('erro');});
+  document.querySelectorAll('input').forEach(i=>{i.value='';i.classList.remove('erro');});
+  document.querySelectorAll('.radio-item').forEach(r=>r.classList.remove('selected'));
+  document.querySelectorAll('.check-item').forEach(c=>c.classList.remove('selected'));
+  document.querySelectorAll('.erro-msg').forEach(e=>e.classList.remove('show'));
+  currentBloco=1;
+  document.getElementById('bloco-1').classList.add('active');
+  updateProgress(1);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
